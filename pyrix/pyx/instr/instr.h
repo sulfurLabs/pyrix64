@@ -85,5 +85,11 @@ bool PyxInstrOr(
     const char *Operands,
     PyxImage *Image
 );
+bool PyxInstrJump(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
 
 #endif /*pyx64InstrH */

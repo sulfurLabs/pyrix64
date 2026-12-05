@@ -48,26 +48,9 @@ static const PyxInstruction PyxInstructionTable[] =
     { "HALT", PyxInstrHalt },
     { "MOVI", PyxInstrMovi },
     { "AND", PyxInstrAnd },
-    { "OR", PyxInstrOr }
+    { "OR", PyxInstrOr },
+    { "JUMP", PyxInstrJump }
 };
-
-static bool PyxStrCaseEq(
-    const char *Left,
-    const char *Right
-){
-    while (
-        *Left != '\0' &&
-        tolower((unsigned char)*Left) == tolower((unsigned char)*Right)
-    ){
-        Left++;
-        Right++;
-    }
-
-    return
-        *Left == '\0' &&
-        *Right == '\0'
-    ;
-}
 
 static const PyxInstruction *PyxLookupInstruction(
     const char *Name

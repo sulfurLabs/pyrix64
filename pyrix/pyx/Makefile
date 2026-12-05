@@ -31,6 +31,7 @@ SOURCES := \
 	parser.c \
 	instr.c \
 	operand.c \
+	label.c \
 	error.c \
 	instr/formats.c \
 	instr/add.c \
@@ -41,6 +42,7 @@ SOURCES := \
 	instr/movi.c \
 	instr/and.c \
 	instr/or.c \
+	instr/jump.c \
 	format/bin.c
 
 CPPFLAGS += -I$(ROOT_DIR)/pyrix/pyx

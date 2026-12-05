@@ -37,4 +37,14 @@
 #define PYX_TOKEN_LEN 32
 #define PYX_OPERAND_COUNT 3
 
+#define COMMENTS '#'
+
+//labels
+#define PYX_MAX_LABELS 512 //should be enough?
+
+//TODO:
+// if we get 64bit instrs later
+// change address calculations
+#define PYX_INSTR_SIZE 4
+
 #endif /*pyx64CfgH*/

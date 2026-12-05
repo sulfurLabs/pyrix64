@@ -61,6 +61,16 @@ static uint32_t PyxEncodeNoneFormat(uint32_t Opcode)
     return (Opcode << 24);
 }
 
+// 31-24  |       | 13-0
+// opcode |       | absolute address
+static uint32_t PyxEncodeAddressFormat(uint32_t Opcode, size_t Address)
+{
+    return (
+        (Opcode << 24) |
+        ((uint32_t)Address & PYX_ADDR_MAX)
+    );
+}
+
 static bool PyxParseRegisterOperands(
     const char *File,
     int Number,
@@ -302,6 +312,68 @@ bool PyxFormatImmediate(
             Mnemonic,
             Rd,
             Value
+        );
+    #endif
+
+    return true;
+}
+
+// reads the label and replaces it with its address
+bool PyxFormatLabel(
+    const char *File,
+    int Number,
+    const char *Mnemonic,
+    const char *Operands,
+    uint32_t Opcode,
+    PyxImage *Image
+){
+    char Token[PYX_TOKEN_LEN];
+    const char *Cursor = Operands;
+    size_t Address;
+
+    //the label
+    if (!PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected a label operand", NULL);
+
+        return false;
+    }
+
+    if (!PyxLabelFind(Token, &Address))
+    {
+        PyxError(File, Number, "Unknown label", Token);
+
+        return false;
+    }
+
+    if (Address > PYX_ADDR_MAX)
+    {
+        PyxError(File, Number, "Label address out of range", Token);
+
+        return false;
+    }
+
+    //no other operands
+    if (PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected exactly one label operand", Token);
+
+        return false;
+    }
+
+    if (
+        !PyxImageAppendWord
+        (
+            Image,
+            PyxEncodeAddressFormat(Opcode, Address)
+        )
+    ) return false;
+
+    #if COMPILINGSTAT == 1
+        printf(
+            "::  info: Parsed %s: label=0x%zX\n",
+            Mnemonic,
+            Address
         );
     #endif
 

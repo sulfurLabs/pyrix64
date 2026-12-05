@@ -34,6 +34,8 @@
 #define PYX_IMM_BITS 19
 #define PYX_IMM_MAX ((1 << (PYX_IMM_BITS - 1)) - 1)
 #define PYX_IMM_MIN (-(1 << (PYX_IMM_BITS - 1)))
+#define PYX_ADDR_BITS 14
+#define PYX_ADDR_MAX ((1 << PYX_ADDR_BITS) - 1)
 
 // opcode | none
 bool PyxFormatNone(
@@ -67,6 +69,16 @@ bool PyxFormatRegisters2(
 
 // opcode | rd | signed
 bool PyxFormatImmediate(
+    const char *File,
+    int Number,
+    const char *Mnemonic,
+    const char *Operands,
+    uint32_t Opcode,
+    PyxImage *Image
+);
+
+// opcode |    label address
+bool PyxFormatLabel(
     const char *File,
     int Number,
     const char *Mnemonic,

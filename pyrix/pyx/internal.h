@@ -45,6 +45,20 @@ bool PyxImageAppendWord(PyxImage *Image, uint32_t Word);
 bool PyxImageWrite(const char *Path, const PyxImage *Image);
 void PyxImageFree(PyxImage *Image);
 
+//label.c
+void PyxLabelsReset(void);
+bool PyxLabelNameOk(const char *Name);
+bool PyxLabelAdd(
+    const char *File,
+    int Number,
+    const char *Name,
+    size_t Address
+);
+bool PyxLabelFind(
+    const char *Name,
+    size_t *Address
+);
+
 //parsing
 bool PyxParseFile(
     const char *Path,
@@ -67,6 +81,10 @@ bool PyxNextToken(
 );
 int PyxParseRegister(
     const char *Token
+);
+bool PyxStrCaseEq(
+    const char *Left,
+    const char *Right
 );
 
 //error.c

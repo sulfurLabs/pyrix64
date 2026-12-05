@@ -63,6 +63,25 @@ bool PyxNextToken(
     return Start != *Cursor;
 }
 
+//moved from instr.c
+bool PyxStrCaseEq(
+    const char *Left,
+    const char *Right
+){
+    while (
+        *Left != '\0' &&
+        tolower((unsigned char)*Left) == tolower((unsigned char)*Right)
+    ){
+        Left++;
+        Right++;
+    }
+
+    return
+        *Left == '\0' &&
+        *Right == '\0'
+    ;
+}
+
 //accepts r0 through r3
 int PyxParseRegister(
     const char *Token
