@@ -87,4 +87,14 @@ bool PyxFormatLabel(
     PyxImage *Image
 );
 
+// opcode | rs1 | rs2 | 32bit target address
+bool PyxFormatBranch(
+    const char *File,
+    int Number,
+    const char *Mnemonic,
+    const char *Operands,
+    uint32_t Opcode,
+    PyxImage *Image
+);
+
 #endif /*pyx64FormatsH*/

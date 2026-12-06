@@ -55,12 +55,13 @@ static bool PyxParseLine(const char *File, char *Line, int Number, PyxImage *Ima
     }
 }
 
-//reads each line and saves labels and count instr
-static bool PyxCollectLine(const char *File, char *Line, int Number, size_t *Count)
+//reads each line and saves labels and byte address
+static bool PyxCollectLine(const char *File, char *Line, int Number, size_t *Address)
 {
     const char *Cursor = Line;
     char Token[PYX_TOKEN_LEN];
     char *Colon;
+    size_t InstrSize;
 
     while (true)
     {
@@ -74,7 +75,15 @@ static bool PyxCollectLine(const char *File, char *Line, int Number, size_t *Cou
         if (Colon == NULL)
         {
             // no colon == instruction
-            (*Count)++;
+            // adds its byte size
+            if (!PyxInstructionSize(Token, &InstrSize))
+            {
+                PyxError(File, Number, "Unknown instruction", Token);
+
+                return false;
+            }
+
+            *Address += InstrSize;
 
             return true;
         }
@@ -98,17 +107,17 @@ static bool PyxCollectLine(const char *File, char *Line, int Number, size_t *Cou
             return false;
         }
 
-        if (!PyxLabelAdd(File, Number, Token, *Count * PYX_INSTR_SIZE))
+        if (!PyxLabelAdd(File, Number, Token, *Address))
         {
             return false;
         }
     }
 }
 
-//gets labels and instruction count
+//gets labels and byte addresses
 static bool PyxCollectLabels(
     const char *Path,
-    size_t *Count
+    size_t *Address
 ){
     FILE *Input;
     char Line[PYX_LINE_LEN];
@@ -134,7 +143,7 @@ static bool PyxCollectLabels(
         {
             *Comment = '\0';
         }
-        if (!PyxCollectLine(Path, Line, Number, Count))
+        if (!PyxCollectLine(Path, Line, Number, Address))
         {
             fclose(Input);
 
@@ -155,11 +164,11 @@ bool PyxParseFile(
     char Line[PYX_LINE_LEN];
     char *Comment;
     int Number = 0;
-    size_t Count = 0;
+    size_t Address = 0;
 
     PyxLabelsReset();
 
-    if (!PyxCollectLabels(Path, &Count))
+    if (!PyxCollectLabels(Path, &Address))
     {
         return false;
     }
@@ -176,7 +185,7 @@ bool PyxParseFile(
     while (fgets(Line, sizeof(Line), Input) != NULL)
     {
         Number++;
-        Comment = strchr(Line, ';');
+        Comment = strchr(Line, COMMENTS); //lol thats why comments didnt work anymore :sob:
 
         if (Comment != NULL)
         {

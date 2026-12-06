@@ -379,3 +379,112 @@ bool PyxFormatLabel(
 
     return true;
 }
+
+//reads two registers and a branch target label
+bool PyxFormatBranch(
+    const char *File,
+    int Number,
+    const char *Mnemonic,
+    const char *Operands,
+    uint32_t Opcode,
+    PyxImage *Image
+){
+    char Token[PYX_TOKEN_LEN];
+    const char *Cursor = Operands;
+    int Rs1;
+    int Rs2;
+    size_t Address;
+    uint32_t Word;
+
+    //first register
+    if (!PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected first register operand", NULL);
+
+        return false;
+    }
+
+    Rs1 = PyxParseRegister(Token);
+
+    if (Rs1 < 0)
+    {
+        PyxError(File, Number, "Invalid register operand", Token);
+
+        return false;
+    }
+
+    //second register
+    if (!PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected second register operand", NULL);
+
+        return false;
+    }
+
+    Rs2 = PyxParseRegister(Token);
+
+    if (Rs2 < 0)
+    {
+        PyxError(File, Number, "Invalid register operand", Token);
+
+        return false;
+    }
+
+    //targeted label
+    if (!PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected a label operand", NULL);
+
+        return false;
+    }
+
+    if (!PyxLabelFind(Token, &Address))
+    {
+        PyxError(File, Number, "Unknown label", Token);
+
+        return false;
+    }
+
+    if (Address > UINT32_MAX)
+    {
+        PyxError(File, Number, "Label address out of range", Token);
+
+        return false;
+    }
+
+    //no other operands
+    if (PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected exactly three operands", Token);
+
+        return false;
+    }
+
+    // rd is unused 0 for conditional branches
+    Word =
+        ((Opcode & 0xFFu) << 24)         |
+        (((uint32_t)Rs1 & 0x1Fu) << 14)  |
+        (((uint32_t)Rs2 & 0x1Fu) << 9
+    );
+
+    if (!PyxImageAppendWord(Image, Word))
+    {
+        return false;
+    }
+    if (!PyxImageAppendWord(Image, (uint32_t)Address))
+    {
+        return false;
+    }
+
+    #if COMPILINGSTAT == 1
+        printf(
+            "::  info: Parsed %s: rs1=r%d rs2=r%d label=0x%zX\n",
+            Mnemonic,
+            Rs1,
+            Rs2,
+            Address
+        );
+    #endif
+
+    return true;
+}

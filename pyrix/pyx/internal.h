@@ -73,6 +73,10 @@ bool PyxProcessInstruction(
     const char *Operands,
     PyxImage *Image
 );
+bool PyxInstructionSize(
+    const char *Mnemonic,
+    size_t *Size
+);
 
 //operand.c
 bool PyxNextToken(

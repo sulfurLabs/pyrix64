@@ -31,25 +31,32 @@
 #include "instr/instr.h"
 
 //one instruction definition:
-// its name and implementation
+// its name and implementation and byte size
 typedef struct
 {
     const char *Name;
+    size_t Size; //byte size
     PyxInstrFn *Run;
 } PyxInstruction;
 
 //instructions are always uppercase in pyx
 static const PyxInstruction PyxInstructionTable[] =
 {
-    { "ADD", PyxInstrAdd },
-    { "SUB", PyxInstrSub },
-    { "MOV", PyxInstrMov },
-    { "NOP", PyxInstrNop },
-    { "HALT", PyxInstrHalt },
-    { "MOVI", PyxInstrMovi },
-    { "AND", PyxInstrAnd },
-    { "OR", PyxInstrOr },
-    { "JUMP", PyxInstrJump }
+    { "ADD"  ,  4,  PyxInstrAdd  },
+    { "SUB"  ,  4,  PyxInstrSub  },
+    { "MOV"  ,  4,  PyxInstrMov  },
+    { "NOP"  ,  4,  PyxInstrNop  },
+    { "HALT" ,  4,  PyxInstrHalt },
+    { "MOVI" ,  4,  PyxInstrMovi },
+    { "AND"  ,  4,  PyxInstrAnd  },
+    { "OR"   ,  4,  PyxInstrOr   },
+    { "JUMP" ,  4,  PyxInstrJump },
+    { "BEQ"  ,  8,  PyxInstrBeq  },
+    { "BNE"  ,  8,  PyxInstrBne  },
+    { "BLT"  ,  8,  PyxInstrBlt  },
+    { "BGE"  ,  8,  PyxInstrBge  },
+    { "BLTU" ,  8,  PyxInstrBltu },
+    { "BGEU" ,  8,  PyxInstrBgeu }
 };
 
 static const PyxInstruction *PyxLookupInstruction(
@@ -71,6 +78,21 @@ static const PyxInstruction *PyxLookupInstruction(
 
     // unknown name
     return NULL;
+}
+
+bool PyxInstructionSize(
+    const char *Mnemonic,
+    size_t *Size
+){
+    const PyxInstruction *Instruction = PyxLookupInstruction(Mnemonic);
+
+    if (Instruction == NULL)
+    {
+        return false;
+    }
+
+    *Size = Instruction->Size;
+    return true;
 }
 
 bool PyxProcessInstruction(

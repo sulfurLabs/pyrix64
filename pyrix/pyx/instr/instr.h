@@ -91,5 +91,41 @@ bool PyxInstrJump(
     const char *Operands,
     PyxImage *Image
 );
+bool PyxInstrBeq(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrBne(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrBlt(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrBge(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrBltu(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrBgeu(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
 
 #endif /*pyx64InstrH */

@@ -43,6 +43,7 @@ SOURCES := \
 	instr/and.c \
 	instr/or.c \
 	instr/jump.c \
+	instr/branch.c \
 	format/bin.c
 
 CPPFLAGS += -I$(ROOT_DIR)/pyrix/pyx
