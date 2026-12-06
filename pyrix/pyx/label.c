@@ -31,7 +31,8 @@
 typedef struct
 {
     char Name[PYX_TOKEN_LEN];
-    size_t Address; // instruction address
+    size_t Address; //offset inside section
+    PyxSection Section;
 } PyxLabel;
 
 //2 passes
@@ -86,6 +87,7 @@ bool PyxLabelAdd(
     const char *File,
     int Number,
     const char *Name,
+    PyxSection Section,
     size_t Address
 ){
     size_t Index;
@@ -118,15 +120,16 @@ bool PyxLabelAdd(
 
     PyxLabelTable[PyxLabelCount].Name[Index] = '\0';
     PyxLabelTable[PyxLabelCount].Address = Address;
+    PyxLabelTable[PyxLabelCount].Section = Section;
     PyxLabelCount++;
 
-    #if COMPILINGSTAT == 1
+    /*#if COMPILINGSTAT == 1
         printf(
             "::  info: Label %s = %zu\n",
             Name,
             Address
         );
-    #endif
+    #endif*/
 
     return true;
 }
@@ -151,4 +154,23 @@ bool PyxLabelFind(
 
     //name doesnt exist
     return false;
+}
+
+//adds final section base
+void PyxLabelsApplyBases(const size_t *Bases)
+{
+    size_t Index;
+
+    for (Index = 0; Index < PyxLabelCount; Index++)
+    {
+        PyxLabelTable[Index].Address += Bases[PyxLabelTable[Index].Section];
+
+        #if COMPILINGSTAT == 1
+            printf(
+                "::  info: Label %s = %zu\n",
+                PyxLabelTable[Index].Name,
+                PyxLabelTable[Index].Address
+            );
+        #endif
+    }
 }

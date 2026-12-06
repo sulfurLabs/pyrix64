@@ -73,6 +73,24 @@ bool PyxInstrMovi(
     const char *Operands,
     PyxImage *Image
 );
+bool PyxInstrDq(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrLoad(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
+bool PyxInstrStore(
+    const char *File,
+    int LineNumber,
+    const char *Operands,
+    PyxImage *Image
+);
 bool PyxInstrAnd(
     const char *File,
     int LineNumber,

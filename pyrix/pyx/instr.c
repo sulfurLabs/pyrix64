@@ -25,6 +25,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <unistd.h>
 
 #include "pyrix/isa.h"
 #include "internal.h"
@@ -51,12 +52,15 @@ static const PyxInstruction PyxInstructionTable[] =
     { "AND"  ,  4,  PyxInstrAnd  },
     { "OR"   ,  4,  PyxInstrOr   },
     { "JUMP" ,  4,  PyxInstrJump },
+    { "LOAD" ,  4,  PyxInstrLoad },
+    { "STORE",  4,  PyxInstrStore},
     { "BEQ"  ,  8,  PyxInstrBeq  },
     { "BNE"  ,  8,  PyxInstrBne  },
     { "BLT"  ,  8,  PyxInstrBlt  },
     { "BGE"  ,  8,  PyxInstrBge  },
     { "BLTU" ,  8,  PyxInstrBltu },
-    { "BGEU" ,  8,  PyxInstrBgeu }
+    { "BGEU" ,  8,  PyxInstrBgeu },
+    { "DQ"   ,  8,  PyxInstrDq   },
 };
 
 static const PyxInstruction *PyxLookupInstruction(

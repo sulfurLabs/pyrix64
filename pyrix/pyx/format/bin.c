@@ -57,6 +57,44 @@ bool PyxImageAppendWord(
     return true;
 }
 
+//adds a whole image to the end of another one
+bool PyxImageAppendImage(
+    PyxImage *Image,
+    const PyxImage *Source
+){
+    if (Source->Size == 0)
+    {
+        return true;
+    }
+
+    if (Image->Size + Source->Size > Image->Capacity)
+    {
+        size_t NewCapacity = (Image->Capacity == 0) ? 64 : Image->Capacity;
+
+        while (NewCapacity < Image->Size + Source->Size)
+        {
+            NewCapacity *= 2;
+        }
+
+        uint8_t *NewData = realloc(Image->Data, NewCapacity);
+
+        if (NewData == NULL)
+        {
+            fprintf(stderr, "::  error: out of memory\n");
+
+            return false;
+        }
+
+        Image->Data = NewData;
+        Image->Capacity = NewCapacity;
+    }
+
+    memcpy(Image->Data + Image->Size, Source->Data, Source->Size);
+    Image->Size += Source->Size;
+
+    return true;
+}
+
 //resets an image to empty
 void PyxImageInit(
     PyxImage *Image

@@ -71,6 +71,20 @@ static uint32_t PyxEncodeAddressFormat(uint32_t Opcode, size_t Address)
     );
 }
 
+// 31-24  | 23-19 | 13-0
+// opcode |  reg  | absolute address
+static uint32_t PyxEncodeRegisterAddressFormat(
+    uint32_t Opcode,
+    int Register,
+    size_t Address
+){
+    return (
+        (Opcode << 24) |
+        ((uint32_t)Register << 19) |
+        ((uint32_t)Address & PYX_ADDR_MAX)
+    );
+}
+
 static bool PyxParseRegisterOperands(
     const char *File,
     int Number,
@@ -373,6 +387,86 @@ bool PyxFormatLabel(
         printf(
             "::  info: Parsed %s: label=0x%zX\n",
             Mnemonic,
+            Address
+        );
+    #endif
+
+    return true;
+}
+
+//readr register from memory label
+bool PyxFormatRegisterLabel(
+    const char *File,
+    int Number,
+    const char *Mnemonic,
+    const char *Operands,
+    uint32_t Opcode,
+    PyxImage *Image
+){
+    char Token[PYX_TOKEN_LEN];
+    const char *Cursor = Operands;
+    int Register;
+    size_t Address;
+
+    //register
+    if (!PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected a register operand", NULL);
+
+        return false;
+    }
+
+    Register = PyxParseRegister(Token);
+
+    if (Register < 0)
+    {
+        PyxError(File, Number, "Invalid register", Token);
+
+        return false;
+    }
+
+    //memory label
+    if (!PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected a label operand", NULL);
+
+        return false;
+    }
+
+    if (!PyxLabelFind(Token, &Address))
+    {
+        PyxError(File, Number, "Unknown label", Token);
+
+        return false;
+    }
+    if (Address > PYX_ADDR_MAX)
+    {
+        PyxError(File, Number, "Label address out of range", Token);
+
+        return false;
+    }
+
+    //no other operands
+    if (PyxNextToken(&Cursor, Token))
+    {
+        PyxError(File, Number, "Expected exactly two operands", Token);
+
+        return false;
+    }
+
+    if (
+        !PyxImageAppendWord
+        (
+            Image,
+            PyxEncodeRegisterAddressFormat(Opcode, Register, Address)
+        )
+    ) return false;
+
+    #if COMPILINGSTAT == 1
+        printf(
+            "::  info: Parsed %s: r%d label=0x%zX\n",
+            Mnemonic,
+            Register,
             Address
         );
     #endif

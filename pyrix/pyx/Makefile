@@ -40,6 +40,8 @@ SOURCES := \
 	instr/nop.c \
 	instr/halt.c \
 	instr/movi.c \
+	instr/dq.c \
+	instr/memory.c \
 	instr/and.c \
 	instr/or.c \
 	instr/jump.c \
